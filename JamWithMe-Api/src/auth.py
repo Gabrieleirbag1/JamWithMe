@@ -8,7 +8,6 @@ from models import EMAIL_MAX_LENGTH, USERNAME_MAX_LENGTH, UserModel
 
 PASSWORD_MIN_LENGTH = 8
 
-
 def build_user_response(user: UserModel) -> dict:
     """The user as sent to the frontend (never the password hash)."""
     return {
@@ -18,13 +17,11 @@ def build_user_response(user: UserModel) -> dict:
         "date_created": user.date_created.isoformat() if user.date_created else None,
     }
 
-
 def get_request_data(request: Request) -> dict:
     """The body of the request, sent as JSON or as a form."""
     if request.is_json:
         return request.get_json(silent=True) or {}
     return request.form
-
 
 def register_user(request: Request) -> tuple[dict, int]:
     """Create an account, then log it in right away if asked to."""
@@ -48,7 +45,6 @@ def register_user(request: Request) -> tuple[dict, int]:
 
     result[0]["content"] = build_user_response(user)
     return result
-
 
 def create_user(email: str, username: str, password: str) -> tuple[dict, int]:
     """Check the fields, then save the user with a hashed password."""
@@ -78,7 +74,6 @@ def create_user(email: str, username: str, password: str) -> tuple[dict, int]:
     log(f"User {user.id} ({user.username}) created", level="INFO")
     return {"success": True, "message": "User created successfully", "content": user}, 201
 
-
 def login(request: Request) -> tuple[dict, int]:
     """Log the user in with their username or email and password."""
     data = get_request_data(request)
@@ -96,7 +91,6 @@ def login(request: Request) -> tuple[dict, int]:
 
     return login_user_with_session(user, remember)
 
-
 def login_user_with_session(user: UserModel, remember: bool = False) -> tuple[dict, int]:
     """Log the user in, with a lasting session if remember is True."""
     session.permanent = remember
@@ -108,14 +102,12 @@ def login_user_with_session(user: UserModel, remember: bool = False) -> tuple[di
     log(f"User {user.id} ({user.username}) logged in", level="INFO")
     return {'success': True, 'message': 'Login successful.', 'content': build_user_response(user)}, 200
 
-
 def logout() -> tuple[dict, int]:
     """Log the current user out."""
     if current_user.is_authenticated:
         log(f"User {current_user.id} logged out", level="INFO")
     logout_user()
     return {"success": True, "message": "Logout successful."}, 200
-
 
 def get_user_object(user_info: str | int) -> UserModel | None:
     """The user with this id, username or email."""
@@ -124,7 +116,6 @@ def get_user_object(user_info: str | int) -> UserModel | None:
     if isinstance(user_info, int):
         return db.session.get(UserModel, user_info)
     return UserModel.query.filter((UserModel.email == user_info) | (UserModel.username == user_info)).first()
-
 
 def get_user() -> tuple[dict, int]:
     """The logged-in user."""

@@ -5,7 +5,6 @@ from db import db
 USERNAME_MAX_LENGTH = 40
 EMAIL_MAX_LENGTH = 80
 
-
 class UserModel(UserMixin, db.Model):
     """User model for the database."""
     __tablename__ = 'users'
