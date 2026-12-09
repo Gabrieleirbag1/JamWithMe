@@ -1,1 +1,175 @@
-<p>auth.component works!</p>
+<main class="auth-page">
+  @if (isAuthenticated()) {
+    <section class="auth-card" aria-labelledby="logged-in-title">
+      <h1 id="logged-in-title">You're logged in</h1>
+      <p>
+        Signed in as <strong>{{ user()?.username }}</strong>.
+      </p>
+      <button type="button" class="btn btn-secondary" (click)="logout()">Log out</button>
+    </section>
+  } @else {
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="mode-switcher" role="group" aria-label="Choose login or register">
+        <button
+          type="button"
+          [class.active]="displayMode() === 'login'"
+          [attr.aria-pressed]="displayMode() === 'login'"
+          (click)="setDisplayMode('login')"
+        >
+          Log in
+        </button>
+        <button
+          type="button"
+          [class.active]="displayMode() === 'register'"
+          [attr.aria-pressed]="displayMode() === 'register'"
+          (click)="setDisplayMode('register')"
+        >
+          Register
+        </button>
+      </div>
+
+      <h1 id="auth-title">{{ displayMode() === 'login' ? 'Log in' : 'Create an account' }}</h1>
+
+      @if (errorMessage(); as message) {
+        <p class="message message-error" role="alert">{{ message }}</p>
+      }
+      @if (infoMessage(); as message) {
+        <p class="message message-info" role="status">{{ message }}</p>
+      }
+
+      @if (displayMode() === 'login') {
+        <form class="auth-form" novalidate (submit)="onLogin($event)">
+          @let usernameOrEmail = loginForm.usernameOrEmail();
+          <div class="field">
+            <label for="login-username">Username or email</label>
+            <input
+              id="login-username"
+              type="text"
+              autocomplete="username"
+              [formField]="loginForm.usernameOrEmail"
+              [attr.aria-invalid]="hasError(usernameOrEmail)"
+              [attr.aria-describedby]="hasError(usernameOrEmail) ? 'login-username-error' : null"
+            />
+            @if (hasError(usernameOrEmail)) {
+              <p id="login-username-error" class="field-error">
+                {{ usernameOrEmail.errors()[0].message }}
+              </p>
+            }
+          </div>
+
+          @let loginPassword = loginForm.password();
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              [formField]="loginForm.password"
+              [attr.aria-invalid]="hasError(loginPassword)"
+              [attr.aria-describedby]="hasError(loginPassword) ? 'login-password-error' : null"
+            />
+            @if (hasError(loginPassword)) {
+              <p id="login-password-error" class="field-error">
+                {{ loginPassword.errors()[0].message }}
+              </p>
+            }
+          </div>
+
+          <div class="checkbox">
+            <input id="remember" type="checkbox" [formField]="loginForm.remember" />
+            <label for="remember">Remember me</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" [disabled]="loginForm().submitting()">
+            {{ loginForm().submitting() ? 'Logging in…' : 'Log in' }}
+          </button>
+        </form>
+      } @else {
+        <form class="auth-form" novalidate (submit)="onRegister($event)">
+          @let username = registerForm.username();
+          <div class="field">
+            <label for="register-username">Username</label>
+            <input
+              id="register-username"
+              type="text"
+              autocomplete="username"
+              [formField]="registerForm.username"
+              [attr.aria-invalid]="hasError(username)"
+              [attr.aria-describedby]="hasError(username) ? 'register-username-error' : null"
+            />
+            @if (hasError(username)) {
+              <p id="register-username-error" class="field-error">
+                {{ username.errors()[0].message }}
+              </p>
+            }
+          </div>
+
+          @let emailField = registerForm.email();
+          <div class="field">
+            <label for="register-email">Email</label>
+            <input
+              id="register-email"
+              type="email"
+              autocomplete="email"
+              [formField]="registerForm.email"
+              [attr.aria-invalid]="hasError(emailField)"
+              [attr.aria-describedby]="hasError(emailField) ? 'register-email-error' : null"
+            />
+            @if (hasError(emailField)) {
+              <p id="register-email-error" class="field-error">
+                {{ emailField.errors()[0].message }}
+              </p>
+            }
+          </div>
+
+          @let password = registerForm.password();
+          <div class="field">
+            <label for="register-password">Password</label>
+            <input
+              id="register-password"
+              type="password"
+              autocomplete="new-password"
+              [formField]="registerForm.password"
+              [attr.aria-invalid]="hasError(password)"
+              [attr.aria-describedby]="hasError(password) ? 'register-password-error' : null"
+            />
+            @if (hasError(password)) {
+              <p id="register-password-error" class="field-error">
+                {{ password.errors()[0].message }}
+              </p>
+            }
+          </div>
+
+          @let confirmPassword = registerForm.confirmPassword();
+          <div class="field">
+            <label for="register-confirm-password">Confirm password</label>
+            <input
+              id="register-confirm-password"
+              type="password"
+              autocomplete="new-password"
+              [formField]="registerForm.confirmPassword"
+              [attr.aria-invalid]="hasError(confirmPassword)"
+              [attr.aria-describedby]="
+                hasError(confirmPassword) ? 'register-confirm-password-error' : null
+              "
+            />
+            @if (hasError(confirmPassword)) {
+              <p id="register-confirm-password-error" class="field-error">
+                {{ confirmPassword.errors()[0].message }}
+              </p>
+            }
+          </div>
+
+          <div class="checkbox">
+            <input id="register-login" type="checkbox" [formField]="registerForm.login" />
+            <label for="register-login">Log me in after creating the account</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" [disabled]="registerForm().submitting()">
+            {{ registerForm().submitting() ? 'Creating account…' : 'Register' }}
+          </button>
+        </form>
+      }
+    </section>
+  }
+</main>
