@@ -1,6 +1,7 @@
 import pytest
 from werkzeug.security import check_password_hash
 
+from config import FRONTEND_URL
 from db import db
 from models import UserModel
 from tests.conftest import PASSWORD, register_payload
@@ -247,11 +248,11 @@ def test_other_routes_require_being_logged_in(client):
 
 def test_cors_allows_the_frontend_with_credentials(client):
     response = client.options(LOGIN, headers={
-        "Origin": "http://localhost:4200",
+        "Origin": FRONTEND_URL,
         "Access-Control-Request-Method": "POST",
     })
 
-    assert response.headers.get("Access-Control-Allow-Origin") == "http://localhost:4200"
+    assert response.headers.get("Access-Control-Allow-Origin") == FRONTEND_URL
     assert response.headers.get("Access-Control-Allow-Credentials") == "true"
 
 
