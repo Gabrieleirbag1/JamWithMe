@@ -8,6 +8,7 @@ from db import db
 from sockets import socketio
 from models import UserModel
 from auth import register_user, login, logout, get_user
+import spotify
 from config import SECRET_KEY, ALLOWED_ORIGINS
 
 app = Flask(__name__)
@@ -20,6 +21,8 @@ PUBLIC_ROUTES = {
     ('GET', '/api/auth'),
     ('POST', '/api/auth/register/'),
     ('POST', '/api/auth/login/'),
+    ('GET', '/api/auth/spotify/login'),
+    ('GET', '/api/auth/spotify/callback'),
 }
 
 def configure_app(db_name: str) -> None:
@@ -96,6 +99,17 @@ def login_endpoint():
 @app.route('/api/auth/logout/', methods=['POST'])
 def logout_endpoint():
     return logout()
+
+### SPOTIFY LOGIN ENDPOINTS ###
+# Opened by the browser itself (not by the frontend's HttpClient): each one answers with a redirect.
+
+@app.route('/api/auth/spotify/login', methods=['GET'])
+def spotify_login_endpoint():
+    return spotify.start_login()
+
+@app.route('/api/auth/spotify/callback', methods=['GET'])
+def spotify_callback_endpoint():
+    return spotify.handle_callback(request)
 
 
 def main(db_name: str = "data-local") -> None:

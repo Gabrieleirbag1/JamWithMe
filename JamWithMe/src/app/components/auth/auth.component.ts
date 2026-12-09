@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   email,
   FieldState,
@@ -18,6 +19,15 @@ type DisplayMode = 'login' | 'register';
 const USERNAME_MAX_LENGTH = 40;
 const PASSWORD_MIN_LENGTH = 8;
 
+/** The reasons the API gives in ?spotify_error= (JamWithMe-Api/src/spotify.py). */
+const SPOTIFY_ERRORS: Readonly<Record<string, string>> = {
+  access_denied: 'Spotify login was cancelled.',
+  not_allowed:
+    "This Spotify account can't use JamWithMe yet: the app owner has to add it in the Spotify dashboard.",
+  not_configured: 'Spotify login is not set up on the server.',
+};
+const SPOTIFY_GENERIC_ERROR = 'Spotify login failed. Please try again.';
+
 @Component({
   imports: [FormField],
   selector: 'app-auth',
@@ -25,8 +35,13 @@ const PASSWORD_MIN_LENGTH = 8;
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './auth.component.html',
 })
-export class AuthComponent {
+export class AuthComponent implements OnInit {
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  /** Query parameters set by the API when it sends the browser back from Spotify. */
+  public readonly spotify = input<string>();
+  public readonly spotifyError = input<string>(undefined, { alias: 'spotify_error' });
+  protected readonly spotifyLoginUrl = this.authService.spotifyLoginUrl;
   protected readonly isAuthenticated = this.authService.isAuthenticated;
   protected readonly user = this.authService.user;
   protected readonly displayMode = signal<DisplayMode>('login');
@@ -67,6 +82,23 @@ export class AuthComponent {
         : { kind: 'passwordMismatch', message: 'Passwords do not match.' },
     );
   });
+
+  public async ngOnInit(): Promise<void> {
+    const spotifyError = this.spotifyError();
+    if (spotifyError) {
+      this.errorMessage.set(SPOTIFY_ERRORS[spotifyError] ?? SPOTIFY_GENERIC_ERROR);
+      // A reload must not show the message again.
+      void this.router.navigate([], { queryParams: {}, replaceUrl: true });
+    } else if (this.spotify() === 'success') {
+      // The API opened the session: wait for the app to load the user, then leave the login page.
+      await this.authService.ready;
+      if (this.isAuthenticated()) {
+        await this.authService.redirectAfterLogin();
+      } else {
+        this.errorMessage.set(SPOTIFY_GENERIC_ERROR);
+      }
+    }
+  }
 
   protected setDisplayMode(displayMode: DisplayMode): void {
     this.errorMessage.set(null);

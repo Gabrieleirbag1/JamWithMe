@@ -112,3 +112,30 @@ input[aria-invalid='true'] {
   background: var(--color-info-surface);
   color: var(--color-info);
 }
+
+.btn-spotify {
+  display: block;
+  border: 1px solid #1ed760;
+  background: #1ed760;
+  color: #000000;
+  text-align: center;
+  text-decoration: none;
+}
+
+.btn-spotify:hover {
+  background: #1db954;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-muted);
+}
+
+.divider::before,
+.divider::after {
+  flex: 1;
+  border-top: 1px solid var(--color-border);
+  content: '';
+}
