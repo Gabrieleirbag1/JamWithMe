@@ -62,7 +62,10 @@
               "buildTarget": "JamWithMe:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "host": "127.0.0.1"
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test",

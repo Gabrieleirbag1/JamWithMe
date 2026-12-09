@@ -37,6 +37,9 @@
         <p class="message message-info" role="status">{{ message }}</p>
       }
 
+      <a class="btn btn-spotify" [href]="spotifyLoginUrl">Continue with Spotify</a>
+      <p class="divider"><span>or</span></p>
+
       @if (displayMode() === 'login') {
         <form class="auth-form" novalidate (submit)="onLogin($event)">
           @let usernameOrEmail = loginForm.usernameOrEmail();

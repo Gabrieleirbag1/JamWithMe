@@ -20,10 +20,10 @@ export class AuthService {
   private readonly currentUser = signal<User | null>(readSavedUser());
   public readonly user = this.currentUser.asReadonly();
   public readonly isAuthenticated = computed(() => this.currentUser() !== null);
-
-  constructor() {
-    void this.initializeAuthState();
-  }
+  /** Opened by the browser itself: the API sends it on to Spotify, then back to /auth. */
+  public readonly spotifyLoginUrl = `${this.authUrl}spotify/login`;
+  /** Settles once the server has said whether the session is valid. */
+  public readonly ready: Promise<void> = this.initializeAuthState();
 
   /** The server says whether the session (or the "remember me" cookie) is still valid. */
   private async initializeAuthState(): Promise<void> {

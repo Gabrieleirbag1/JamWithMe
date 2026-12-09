@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { AuthComponent } from './auth.component';
 
@@ -39,6 +39,12 @@ describe('AuthComponent', () => {
     element.querySelector('form')?.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
   }
+
+  it('links to the Spotify login of the API', () => {
+    const link = element.querySelector<HTMLAnchorElement>('a.btn-spotify');
+    expect(link?.getAttribute('href')).toBe(`${environment.apiUrl}auth/spotify/login`);
+    expect(link?.textContent).toContain('Continue with Spotify');
+  });
 
   it('shows the login form first', () => {
     expect(element.querySelector('h1')?.textContent).toContain('Log in');
@@ -86,6 +92,82 @@ describe('AuthComponent', () => {
 
     expect(element.querySelector('[role="alert"]')?.textContent).toContain(
       'Invalid username / email or password.',
+    );
+  });
+});
+
+describe('AuthComponent back from Spotify', () => {
+  let http: HttpTestingController;
+  let router: Router;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [AuthComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: '**', children: [] }]),
+      ],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
+  });
+
+  afterEach(() => http.verify());
+
+  /** The page as opened by the API's redirect, e.g. /auth?spotify_error=not_allowed. */
+  async function open(
+    queryParams: Record<string, string>,
+    accountStatus: number,
+  ): Promise<HTMLElement> {
+    const fixture = TestBed.createComponent(AuthComponent);
+    for (const [name, value] of Object.entries(queryParams)) {
+      fixture.componentRef.setInput(name, value);
+    }
+    const body =
+      accountStatus === 200
+        ? {
+            success: true,
+            message: 'User found',
+            content: { id: 1, username: 'DJ Jo', email: null, date_created: null },
+          }
+        : { success: false, message: 'Unauthorized' };
+    http
+      .expectOne(`${environment.apiUrl}auth/account/`)
+      .flush(body, { status: accountStatus, statusText: 'x' });
+    await fixture.whenStable();
+    return fixture.nativeElement;
+  }
+
+  it.each([
+    ['access_denied', 'Spotify login was cancelled.'],
+    ['not_allowed', 'the app owner has to add it in the Spotify dashboard'],
+    ['not_configured', 'Spotify login is not set up on the server.'],
+    ['failed', 'Spotify login failed. Please try again.'],
+    ['something-new', 'Spotify login failed. Please try again.'],
+  ])('explains the error %s', async (reason, message) => {
+    const element = await open({ spotify_error: reason }, 401);
+
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain(message);
+  });
+
+  it('goes to the home page once the Spotify session is loaded', async () => {
+    const navigate = vi.spyOn(router, 'navigateByUrl');
+
+    await open({ spotify: 'success' }, 200);
+
+    expect(navigate).toHaveBeenCalledWith('/');
+  });
+
+  it('says the login failed if the session did not open', async () => {
+    const navigate = vi.spyOn(router, 'navigateByUrl');
+
+    const element = await open({ spotify: 'success' }, 403);
+
+    expect(navigate).not.toHaveBeenCalledWith('/');
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+      'Spotify login failed. Please try again.',
     );
   });
 });
