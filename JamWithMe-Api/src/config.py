@@ -26,3 +26,8 @@ if not SECRET_KEY:
     log("Generated new secret key.", level="DEBUG")
     with open(auth_secrets_path, 'w') as f:
         f.write(f'SECRET_KEY={SECRET_KEY}')
+
+# Frontends allowed to call the API with the session cookie.
+ALLOWED_ORIGINS = [
+    "http://localhost:4200",
+]
