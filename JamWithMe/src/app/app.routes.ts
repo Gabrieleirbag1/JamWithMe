@@ -12,6 +12,10 @@ export const routes: Routes = [
     loadComponent: () => import('./components/auth/auth.component').then((m) => m.AuthComponent),
   },
   {
+    path: 'session',
+    loadComponent: () => import('./components/session/session.component').then((m) => m.SessionComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },
