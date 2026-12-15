@@ -1,4 +1,19 @@
 <main class="home">
+  <header class="home-header">
+    <h1>JAM WITH ME</h1>
+    <button>Settings</button>
+  </header>
+
+  <div class="home-container">
+    <div>
+      <button (click)="createSession()">Ouvrir une session</button>
+    </div>
+    <div>
+      <button>Rejoindre une session</button>
+    </div>
+    <button>Mes sessions</button>
+  </div>
+
   <h1>Welcome, {{ user()?.username }}</h1>
   <button type="button" class="btn btn-secondary" (click)="logout()">Log out</button>
 </main>
