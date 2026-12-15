@@ -9,20 +9,23 @@
 }
 
 .profile-header {
-  position: relative;
-  display: flex;
-  justify-content: center;
+  display: grid;
+  /* Title centered, menu on the right: they never overlap. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
+  gap: 0.5rem;
 }
 
 .profile-header h1 {
+  grid-column: 2;
   margin: 0;
+  font-size: clamp(1.25rem, 6vw, 2rem);
   text-align: center;
 }
 
 .menu-button {
-  position: absolute;
-  right: 0;
+  grid-column: 3;
+  justify-self: end;
 }
 
 .profile-layout {

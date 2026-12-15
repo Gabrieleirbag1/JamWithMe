@@ -1,1 +1,124 @@
-<p>session.component works!</p>
+<main class="session-page">
+  <header class="session-header">
+    <h1>JAM WITH MEEEEE</h1>
+    <button type="button" class="menu-button" aria-label="Menu">☰</button>
+  </header>
+
+  <form class="search" role="search" (submit)="search($event)">
+    <label for="session-search" class="visually-hidden">Search the Spotify catalog</label>
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input
+      id="session-search"
+      type="search"
+      placeholder="Acces to spotify catalog"
+      [formField]="searchForm.query"
+    />
+  </form>
+
+  <section class="library" aria-labelledby="library-title">
+    <h2 id="library-title">Your Library</h2>
+    <ul class="library-list">
+      @for (item of library(); track item.id) {
+        <li class="library-item">
+          <span class="cover" aria-hidden="true"></span>
+          <span>{{ item.name }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="queue" aria-labelledby="now-playing-title">
+    @if (nowPlaying(); as track) {
+      <h2 id="now-playing-title">Now playing</h2>
+      <div class="track-row">
+        <div class="track">
+          <span class="cover" aria-hidden="true"></span>
+          <span class="track-text">
+            <span class="track-title">{{ track.title }} - {{ track.album }}</span>
+            <span class="track-artists">{{ artistsOf(track) }}</span>
+          </span>
+        </div>
+        <div class="chosen-by">
+          @if (track.chosenBy) {
+            <span class="avatar" aria-hidden="true">{{ track.chosenBy.charAt(0) }}</span>
+            <span><span class="visually-hidden">Chosen by </span>{{ track.chosenBy }}</span>
+          }
+        </div>
+      </div>
+    } @else {
+      <h2 id="now-playing-title">Nothing playing</h2>
+    }
+
+    @if (queue().length) {
+      <h3>Next from: {{ nextFrom() }}</h3>
+      <ul class="queue-list">
+        @for (track of queue(); track track.id) {
+          <li class="track-row">
+            <div class="track">
+              <span class="cover" aria-hidden="true"></span>
+              <span class="track-text">
+                <span class="track-title">{{ track.title }} - {{ track.album }}</span>
+                <span class="track-artists">{{ artistsOf(track) }}</span>
+              </span>
+            </div>
+            <div class="chosen-by">
+              @if (track.chosenBy) {
+                <span class="avatar" aria-hidden="true">{{ track.chosenBy.charAt(0) }}</span>
+                <span><span class="visually-hidden">Chosen by </span>{{ track.chosenBy }}</span>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="player" aria-label="Player">
+    @if (hasClientId()) {
+      <div class="player-track">
+        <span class="cover cover-small" aria-hidden="true"></span>
+        @if (nowPlaying(); as track) {
+          <span>{{ track.title }} - {{ artistsOf(track) }}</span>
+        }
+      </div>
+
+      <div class="player-controls">
+        <div class="player-buttons">
+          <button type="button" aria-label="Shuffle">⇄</button>
+          <button type="button" aria-label="Previous">⏮</button>
+          <button
+            type="button"
+            [attr.aria-label]="isPlaying() ? 'Pause' : 'Play'"
+            (click)="togglePlay()"
+          >
+            {{ isPlaying() ? '⏸' : '▶' }}
+          </button>
+          <button type="button" aria-label="Next">⏭</button>
+          <button type="button" aria-label="Repeat">↻</button>
+        </div>
+        <div class="player-progress">
+          <span>{{ formatTime(position()) }}</span>
+          <progress [value]="position()" [max]="duration()" aria-label="Song progress"></progress>
+          <span>{{ formatTime(duration()) }}</span>
+        </div>
+      </div>
+    } @else {
+      <form class="client-id-form" (submit)="registerClientId($event)">
+        <p id="client-id-needed">Needs client id registration</p>
+        <label for="client-id" class="visually-hidden">Spotify Client ID</label>
+        <input
+          id="client-id"
+          type="text"
+          autocomplete="off"
+          placeholder="Spotify Client ID"
+          aria-describedby="client-id-needed"
+          [formField]="clientIdForm.clientId"
+        />
+        <button type="submit">Register</button>
+        @if (clientIdMessage(); as message) {
+          <p class="client-id-error" role="alert">{{ message }}</p>
+        }
+      </form>
+    }
+  </section>
+</main>
