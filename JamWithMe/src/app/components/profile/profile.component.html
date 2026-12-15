@@ -1,1 +1,184 @@
-<p>profile.component works!</p>
+<main class="profile-page">
+  <header class="profile-header">
+    <h1>JAM WITH MEEEEE</h1>
+    <button type="button" class="menu-button" aria-label="Menu">☰</button>
+  </header>
+
+  <div class="profile-layout">
+    <section class="account" aria-labelledby="account-title">
+      <h2 id="account-title" class="visually-hidden">Profile</h2>
+
+      @if (errorMessage(); as message) {
+        <p class="message message-error" role="alert">{{ message }}</p>
+      }
+      @if (infoMessage(); as message) {
+        <p class="message message-info" role="status">{{ message }}</p>
+      }
+
+      <form class="account-form" novalidate (submit)="updateAccount($event)">
+        <div class="account-fields">
+          @let username = profileForm.username();
+          <div class="field">
+            <label for="profile-username">Username</label>
+            <input
+              id="profile-username"
+              type="text"
+              autocomplete="username"
+              [formField]="profileForm.username"
+              [attr.aria-invalid]="hasError(username)"
+              [attr.aria-describedby]="hasError(username) ? 'profile-username-error' : null"
+            />
+            @if (hasError(username)) {
+              <p id="profile-username-error" class="field-error">
+                {{ username.errors()[0].message }}
+              </p>
+            }
+          </div>
+
+          @let emailField = profileForm.email();
+          <div class="field">
+            <label for="profile-email">Email</label>
+            <input
+              id="profile-email"
+              type="email"
+              autocomplete="email"
+              [formField]="profileForm.email"
+              [attr.aria-invalid]="hasError(emailField)"
+              [attr.aria-describedby]="hasError(emailField) ? 'profile-email-error' : null"
+            />
+            @if (hasError(emailField)) {
+              <p id="profile-email-error" class="field-error">
+                {{ emailField.errors()[0].message }}
+              </p>
+            }
+          </div>
+
+          @let password = profileForm.password();
+          <div class="field">
+            <label for="profile-password">Password</label>
+            <input
+              id="profile-password"
+              type="password"
+              autocomplete="new-password"
+              [formField]="profileForm.password"
+              [attr.aria-invalid]="hasError(password)"
+              [attr.aria-describedby]="
+                hasError(password) ? 'profile-password-error' : 'profile-password-hint'
+              "
+            />
+            <p id="profile-password-hint" class="field-hint">Leave empty to keep it.</p>
+            @if (hasError(password)) {
+              <p id="profile-password-error" class="field-error">
+                {{ password.errors()[0].message }}
+              </p>
+            }
+          </div>
+
+          @let confirmPassword = profileForm.confirmPassword();
+          <div class="field">
+            <label for="profile-confirm-password">Confirm Password</label>
+            <input
+              id="profile-confirm-password"
+              type="password"
+              autocomplete="new-password"
+              [formField]="profileForm.confirmPassword"
+              [attr.aria-invalid]="hasError(confirmPassword)"
+              [attr.aria-describedby]="
+                hasError(confirmPassword) ? 'profile-confirm-password-error' : null
+              "
+            />
+            @if (hasError(confirmPassword)) {
+              <p id="profile-confirm-password-error" class="field-error">
+                {{ confirmPassword.errors()[0].message }}
+              </p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="profile-spotify-app-id">Spotify App Id</label>
+            <input
+              id="profile-spotify-app-id"
+              type="text"
+              autocomplete="off"
+              [formField]="profileForm.spotifyAppId"
+            />
+          </div>
+        </div>
+
+        <div class="account-side">
+          <div class="profile-picture" role="img" aria-label="Profile picture">
+            {{ user()?.username?.charAt(0)?.toUpperCase() }}
+          </div>
+
+          <div class="field">
+            <label for="profile-language">Langue</label>
+            <select id="profile-language" [formField]="profileForm.language">
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+
+          <p class="member-since">
+            Membre depuis<br />
+            <strong>{{ user()?.date_created | date: 'MMM d y' }}</strong>
+          </p>
+        </div>
+
+        <div class="update-actions">
+          <button type="submit" [disabled]="!dirty() || profileForm().submitting()">Update</button>
+        </div>
+
+        <div class="danger-actions">
+          <button type="button" (click)="openDeleteAccountModal()">Supprimer le compte</button>
+          <button type="button" (click)="logout()">Logout</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="devices" aria-labelledby="devices-title">
+      <h2 id="devices-title">Devices</h2>
+
+      @if (devicesError(); as message) {
+        <p class="message message-error" role="alert">{{ message }}</p>
+      }
+
+      @if (devices(); as devices) {
+        @if (devices.length) {
+          <ul class="devices-list">
+            @for (device of devices; track device.device_id) {
+              <li class="device">
+                <span class="device-icon" aria-hidden="true">{{
+                  isMobile(device) ? '📱' : '💻'
+                }}</span>
+                <span class="device-info">
+                  {{ device.device_name }} - {{ device.ip_address }} -
+                  {{ device.last_login | date: 'short' }}
+                </span>
+                <button
+                  type="button"
+                  [attr.aria-label]="'Log out ' + device.device_name"
+                  (click)="openRevokeDeviceModal(device)"
+                >
+                  X
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p>No devices found.</p>
+        }
+      }
+
+      <div class="devices-actions">
+        <button type="button" (click)="openLogoutAllDevicesModal()">Logout every devices</button>
+        <button type="button" [disabled]="loadingDevices()" (click)="loadDevices()">
+          {{ loadingDevices() ? 'Loading…' : 'Load devices' }}
+        </button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<app-modal [id]="deleteAccountModalId" />
+<app-modal [id]="logoutAllDevicesModalId" />
+<app-modal [id]="revokeDeviceModalId" />
