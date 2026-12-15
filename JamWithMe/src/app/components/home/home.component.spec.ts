@@ -22,4 +22,19 @@ describe('HomeComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('opens the join session modal from "Rejoindre une session"', async () => {
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('[role="dialog"]')).toBeNull();
+
+    const joinButton = [...element.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Rejoindre une session',
+    );
+    joinButton?.click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('[role="dialog"]')?.textContent).toContain(
+      'Rejoindre une session',
+    );
+  });
 });

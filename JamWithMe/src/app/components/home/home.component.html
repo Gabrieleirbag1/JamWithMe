@@ -9,7 +9,7 @@
       <button (click)="createSession()">Ouvrir une session</button>
     </div>
     <div>
-      <button>Rejoindre une session</button>
+      <button type="button" (click)="openJoinSessionModal()">Rejoindre une session</button>
     </div>
     <button>Mes sessions</button>
   </div>
@@ -17,3 +17,5 @@
   <h1>Welcome, {{ user()?.username }}</h1>
   <button type="button" class="btn btn-secondary" (click)="logout()">Log out</button>
 </main>
+
+<app-modal [id]="joinSessionModalId" />

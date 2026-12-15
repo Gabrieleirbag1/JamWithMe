@@ -1,0 +1,18 @@
+/* Covers the whole page, above everything else. */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 50%);
+}
+
+.modal {
+  width: min(100%, 32rem);
+  max-height: 100%;
+  overflow: auto;
+  padding: 1.5rem;
+  background: #ffffff;
+}

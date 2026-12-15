@@ -1,0 +1,32 @@
+@if (isOpen()) {
+  <div class="modal-backdrop">
+    <div
+      #dialog
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      tabindex="-1"
+      [attr.aria-labelledby]="config().title ? titleId() : null"
+      [attr.aria-describedby]="config().description ? descriptionId() : null"
+    >
+      <div class="modal-header">
+        @if (config().title) {
+          <h2 class="modal-title" [id]="titleId()">{{ config().title }}</h2>
+        }
+        <button type="button" class="modal-close" aria-label="Fermer" (click)="discard($event)">
+          X
+        </button>
+      </div>
+      <div class="modal-body">
+        @if (config().description) {
+          <p [id]="descriptionId()">{{ config().description }}</p>
+        }
+        <ng-content />
+      </div>
+      <div class="modal-footer">
+        <button type="button" (click)="save($event)">Valider</button>
+        <button type="button" (click)="discard($event)">Fermer</button>
+      </div>
+    </div>
+  </div>
+}

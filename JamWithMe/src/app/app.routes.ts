@@ -13,7 +13,8 @@ export const routes: Routes = [
   },
   {
     path: 'session',
-    loadComponent: () => import('./components/session/session.component').then((m) => m.SessionComponent),
+    loadComponent: () =>
+      import('./components/session/session.component').then((m) => m.SessionComponent),
   },
   {
     path: '**',
