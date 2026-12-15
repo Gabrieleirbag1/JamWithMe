@@ -17,6 +17,12 @@ export const routes: Routes = [
       import('./components/session/session.component').then((m) => m.SessionComponent),
   },
   {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./components/profile/profile.component').then((m) => m.ProfileComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

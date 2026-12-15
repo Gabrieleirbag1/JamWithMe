@@ -4,9 +4,21 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ApiResponse } from '../types/api-response.type';
+import { Device } from '../types/device.type';
+import { Language } from '../types/language.type';
 import { User } from '../types/user.type';
 
 const USER_STORAGE_KEY = 'user';
+
+export interface UserUpdate {
+  username: string;
+  email: string | null;
+  /** Empty: the password is not changed. */
+  password: string;
+  confirmPassword: string;
+  language: Language;
+  spotifyAppId: string | null;
+}
 const NETWORK_ERROR = 'Cannot reach the server. Check your connection and try again.';
 const GENERIC_ERROR = 'Something went wrong. Please try again.';
 
@@ -98,6 +110,89 @@ export class AuthService {
     }
   }
 
+  // Profile page. The API doesn't have these routes yet: they follow Sadikoi's.
+
+  public async updateUser(changes: UserUpdate): Promise<ApiResponse<User>> {
+    const payload: Record<string, string | null> = {
+      username: changes.username,
+      email: changes.email,
+      language: changes.language,
+      spotify_app_id: changes.spotifyAppId,
+    };
+    if (changes.password) {
+      payload['password'] = changes.password;
+      payload['confirm_password'] = changes.confirmPassword;
+    }
+    try {
+      const response = await firstValueFrom(
+        this.httpClient.put<ApiResponse<User>>(`${this.authUrl}account/`, payload, {
+          withCredentials: true,
+        }),
+      );
+      if (response.success && response.content) {
+        this.setUser(response.content);
+      }
+      return response;
+    } catch (error) {
+      return toFailure(error);
+    }
+  }
+
+  public async deleteAccount(): Promise<ApiResponse> {
+    try {
+      const response = await firstValueFrom(
+        this.httpClient.delete<ApiResponse>(`${this.authUrl}account/`, { withCredentials: true }),
+      );
+      if (response.success) {
+        this.clearSessionAndRedirect();
+      }
+      return response;
+    } catch (error) {
+      return toFailure(error);
+    }
+  }
+
+  public async getDevices(): Promise<ApiResponse<Device[]>> {
+    try {
+      return await firstValueFrom(
+        this.httpClient.get<ApiResponse<Device[]>>(`${this.authUrl}security/devices/`, {
+          withCredentials: true,
+        }),
+      );
+    } catch (error) {
+      return toFailure(error);
+    }
+  }
+
+  public async revokeDevice(deviceId: string): Promise<ApiResponse> {
+    try {
+      return await firstValueFrom(
+        this.httpClient.delete<ApiResponse>(`${this.authUrl}security/devices/`, {
+          withCredentials: true,
+          body: { device_id: deviceId },
+        }),
+      );
+    } catch (error) {
+      return toFailure(error);
+    }
+  }
+
+  public async logoutAllDevices(): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.httpClient.post<ApiResponse>(
+          `${this.authUrl}security/logout-devices/`,
+          {},
+          { withCredentials: true },
+        ),
+      );
+    } catch {
+      // This device is logged out anyway.
+    } finally {
+      this.clearSessionAndRedirect();
+    }
+  }
+
   public redirectAfterLogin(): Promise<boolean> {
     return this.router.navigateByUrl('/');
   }
@@ -127,7 +222,7 @@ function readSavedUser(): User | null {
 }
 
 /** The API's own message ("Username already in use"...) when there is one. */
-function toFailure(error: unknown): ApiResponse<User> {
+function toFailure<T>(error: unknown): ApiResponse<T> {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) {
       return { success: false, message: NETWORK_ERROR };

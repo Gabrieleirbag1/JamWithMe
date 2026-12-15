@@ -22,6 +22,10 @@ export class HomeComponent {
     void this.authService.logout();
   }
 
+  protected openProfile(): void {
+    void this.router.navigate(['/profile']);
+  }
+
   protected createSession(): void {
     void this.router.navigate(['/session']);
   }
